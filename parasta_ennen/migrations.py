@@ -25,6 +25,25 @@ MIGRATIONS = [
         """ALTER TABLE entries ADD COLUMN status TEXT NOT NULL DEFAULT 'active'
            CHECK (status IN ('active', 'discounted', 'removed'))""",
     ],
+    # 3: PINs, recent PIN attempts and settings. The settings table always has
+    # exactly one row.
+    [
+        """CREATE TABLE pins (
+               role TEXT PRIMARY KEY CHECK (role IN ('staff', 'admin')),
+               hash TEXT NOT NULL,
+               version TEXT NOT NULL
+           )""",
+        """CREATE TABLE pin_attempts (
+               id INTEGER PRIMARY KEY,
+               role TEXT NOT NULL,
+               attempted_at REAL NOT NULL
+           )""",
+        """CREATE TABLE settings (
+               id INTEGER PRIMARY KEY CHECK (id = 1),
+               discount_days INTEGER NOT NULL
+           )""",
+        "INSERT INTO settings (id, discount_days) VALUES (1, 14)",
+    ],
 ]
 
 

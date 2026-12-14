@@ -1,10 +1,10 @@
+import re
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from flask import (
     Blueprint,
     abort,
-    current_app,
     flash,
     redirect,
     render_template,
@@ -13,12 +13,14 @@ from flask import (
 )
 
 from . import db
+from .auth import check_pin
 from .barcodes import normalize_barcode
 from .shelf import group_entries
 
 bp = Blueprint("views", __name__)
 
 MAX_NAME_LENGTH = 100
+MAX_DISCOUNT_DAYS = 90
 
 
 def today():
@@ -49,9 +51,7 @@ def notify(text, undo=None):
 
 
 def grouped_entries():
-    return group_entries(
-        db.list_entries(), today(), current_app.config["DISCOUNT_DAYS"]
-    )
+    return group_entries(db.list_entries(), today(), db.get_discount_days())
 
 
 def invalid_barcode(text):
@@ -161,3 +161,28 @@ def add_entry():
     else:
         notify(f"Päivä oli jo tallennettu: {label}")
     return redirect(url_for("views.scanner"))
+
+
+@bp.route("/asetukset", methods=["GET", "POST"])
+def settings():
+    if request.method == "GET":
+        return render_template(
+            "settings.html", days=db.get_discount_days(), max_days=MAX_DISCOUNT_DAYS
+        )
+
+    text = request.form.get("discount_days", "")
+    days = int(text) if re.fullmatch(r"[0-9]{1,3}", text) else 0
+    if 1 <= days <= MAX_DISCOUNT_DAYS:
+        problem = check_pin("admin", request.form.get("pin", ""))
+    else:
+        problem = f"Anna päivien määrä väliltä 1–{MAX_DISCOUNT_DAYS}.", 400
+
+    if problem:
+        error, status = problem
+        return render_template(
+            "settings.html", days=text, max_days=MAX_DISCOUNT_DAYS, error=error
+        ), status
+
+    db.save_discount_days(days)
+    notify("Asetukset tallennettu.")
+    return redirect(url_for("views.settings"))

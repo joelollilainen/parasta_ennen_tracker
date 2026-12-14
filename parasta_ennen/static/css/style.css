@@ -95,7 +95,7 @@ nav {
 nav a {
   flex: 1;
   max-width: 11rem;
-  padding: 1rem 0.5rem;
+  padding: 1rem 0.25rem;
   border-bottom: 3px solid transparent;
   text-align: center;
   text-decoration: none;
