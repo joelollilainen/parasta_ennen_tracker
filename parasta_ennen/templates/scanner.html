@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Lisää tuote</h1>
+<video id="camera" playsinline muted hidden></video>
+<p id="status" role="status">Avaa kamera ja pidä viivakoodi kuvan keskellä.</p>
+<button id="start" type="button">Avaa kamera</button>
+<button id="stop" type="button" class="secondary" hidden>Sulje kamera</button>
+
+<form id="barcode-form" action="{{ url_for('views.add_form') }}">
+  <label for="barcode">Tai kirjoita viivakoodi</label>
+  <input id="barcode" name="barcode" value="{{ barcode }}" inputmode="numeric" autocomplete="off" required>
+  <button class="secondary">Jatka</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/barcode-detector/ponyfill.js') }}"></script>
+<script
+  src="{{ url_for('static', filename='js/scanner.js') }}"
+  data-wasm-url="{{ url_for('static', filename='vendor/barcode-detector/zxing_reader.wasm') }}"
+></script>
+{% endblock %}
