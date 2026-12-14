@@ -140,3 +140,12 @@ def test_invalid_discount_period(app, client, days):
     set_pin(app, "admin", ADMIN_PIN)
 
     assert save_settings(client, days).status_code == 400
+
+
+@pytest.mark.parametrize("url", ["/kirjaudu", "/asetukset"])
+def test_link_previews_do_not_use_up_attempts(app, client, url):
+    set_pin(app, "admin", ADMIN_PIN)
+
+    for _ in range(auth.MAX_FAILED_ATTEMPTS + 1):
+        assert client.head(url).status_code == 200
+    assert log_in(client).location == "/"

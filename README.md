@@ -55,4 +55,10 @@ environment variables:
 | `SECRET_KEY` | A long random value, e.g. from `openssl rand -hex 32`. Changing it logs everyone out. |
 | `DATABASE_PATH` | A file on the permanent storage, e.g. `/data/parasta_ennen.db` |
 
-Then run `flask --app parasta_ennen set-pin` on the server for both PINs.
+Then run `flask --app parasta_ennen set-pin` on the server for both PINs. In
+Railway's console the full command is
+`cd /app && .venv/bin/flask --app parasta_ennen set-pin staff`.
+
+Attach the permanent storage before entering any data, and turn on scheduled
+backups for it. On Railway both are found in the service's settings. Test
+restoring a backup before real use.
