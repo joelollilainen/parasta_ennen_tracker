@@ -14,8 +14,8 @@
     <p class="name">{{ entry.name }}</p>
     <p>{{ entry.best_before|finnish_date }} · {{ entry.days_left|days_left_text }}</p>
     <div class="actions">
-      {% if discountable %}{{ status_button(entry, "discounted", "Alennettu", page) }}{% endif %}
-      {{ status_button(entry, "removed", "Poistettu", page, "secondary") }}
+      {% if discountable %}{{ status_button(entry, "discounted", "Laita alennukseen", page) }}{% endif %}
+      {{ status_button(entry, "removed", "Poista tuote", page, "secondary") }}
     </div>
   </li>
   {% endfor %}
