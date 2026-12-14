@@ -60,7 +60,7 @@ def require_login():
 
 @bp.route("/kirjaudu", methods=["GET", "POST"])
 def login():
-    if request.method == "GET":
+    if request.method != "POST":  # GET, or HEAD from link previews.
         return render_template("login.html")
 
     problem = check_pin("staff", request.form.get("pin", ""))

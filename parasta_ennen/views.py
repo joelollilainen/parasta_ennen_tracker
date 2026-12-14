@@ -172,7 +172,7 @@ def add_entry():
 
 @bp.route("/asetukset", methods=["GET", "POST"])
 def settings():
-    if request.method == "GET":
+    if request.method != "POST":  # GET, or HEAD from link previews.
         return render_template(
             "settings.html", days=db.get_discount_days(), max_days=MAX_DISCOUNT_DAYS
         )
