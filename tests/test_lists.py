@@ -46,6 +46,14 @@ def test_expired_product_is_highlighted(client, monkeypatch):
     assert "Vanheni eilen" in page
 
 
+def test_button_texts(client):
+    add(client)
+
+    page = client.get("/").text
+    assert ">Laita alennukseen</button>" in page
+    assert ">Poista tuote</button>" in page
+
+
 def test_discount_and_undo(client):
     add(client)
 

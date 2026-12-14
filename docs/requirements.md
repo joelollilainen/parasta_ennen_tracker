@@ -17,8 +17,8 @@ products are tracked at a time, and new dates are added once or twice a month.
 2. **See what needs attention.** The main screen opens with products expiring
    within 14 days, with expired products and products due for a discount
    highlighted. Products expiring later are available in a separate view.
-3. **Handle a product.** Mark it as discounted (*Alennettu*) or removed
-   (*Poistettu*).
+3. **Handle a product.** Mark it as discounted (*Laita alennukseen*) or
+   removed (*Poista tuote*).
 4. **Change the discount period.** An admin sets how many days before the
    best-before date products are discounted. One value applies to all products.
    The starting value is 14 days.
