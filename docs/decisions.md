@@ -79,3 +79,12 @@ the app depends on Railway, so it can be moved elsewhere.
 
 Railway storage can be attached to only one running copy, so the app runs as one
 process with a few threads. That is plenty for ten users.
+
+## 12. Backups as a file downloaded by an admin
+
+Railway creates storage backups only on a plan that exceeds the budget. Instead,
+an admin downloads the data as JSON, which also keeps a copy outside Railway.
+Restoring checks the whole file first and then replaces everything in one
+transaction, so a damaged file changes nothing. PINs are left out because a
+hashed six-digit PIN could be guessed from the file. The trade-off is that
+someone has to remember to download a backup.

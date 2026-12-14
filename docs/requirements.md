@@ -25,6 +25,9 @@ products are tracked at a time, and new dates are added once or twice a month.
 5. **Restrict access.** Staff share one PIN, remembered on each device. Admin
    settings use a separate PIN.
 
+6. **Back up the data.** An admin can download all products and dates as a file
+   and restore them from it.
+
 ## Constraints
 
 - The user interface is in Finnish.

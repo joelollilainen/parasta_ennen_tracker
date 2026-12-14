@@ -145,3 +145,50 @@ def get_discount_days():
 def save_discount_days(days):
     with get_db() as connection:
         connection.execute("UPDATE settings SET discount_days = ?", (days,))
+
+
+def export_products():
+    """Return all products and the dates still on the shelf."""
+    rows = get_db().execute(
+        """SELECT barcode, name, best_before, status FROM products
+           LEFT JOIN entries
+               ON entries.product_id = products.id AND status != 'removed'
+           ORDER BY name, barcode, best_before"""
+    )
+    products = {}
+    for row in rows:
+        product = products.setdefault(
+            row["barcode"],
+            {"barcode": row["barcode"], "name": row["name"], "dates": []},
+        )
+        if row["best_before"]:
+            product["dates"].append(
+                {"best_before": row["best_before"], "status": row["status"]}
+            )
+    return list(products.values())
+
+
+def replace_products(products):
+    """Replace all products and dates. PINs and settings are kept."""
+    connection = get_db()
+    connection.execute("BEGIN IMMEDIATE")
+    with connection:  # Replaces everything, or nothing.
+        # Old ids are not reused. Otherwise a button on a page opened before the
+        # restore could change a different product.
+        next_id = connection.execute(
+            "SELECT COALESCE(MAX(id), 0) + 1 FROM entries"
+        ).fetchone()[0]
+        connection.execute("DELETE FROM entries")
+        connection.execute("DELETE FROM products")
+        for product in products:
+            product_id = connection.execute(
+                "INSERT INTO products (barcode, name) VALUES (?, ?)",
+                (product["barcode"], product["name"]),
+            ).lastrowid
+            for entry in product["dates"]:
+                connection.execute(
+                    """INSERT INTO entries (id, product_id, best_before, status)
+                       VALUES (?, ?, ?, ?)""",
+                    (next_id, product_id, entry["best_before"], entry["status"]),
+                )
+                next_id += 1
