@@ -21,6 +21,7 @@ products are tracked at a time, and new dates are added once or twice a month.
    (*Poistettu*).
 4. **Change the discount period.** An admin sets how many days before the
    best-before date products are discounted. One value applies to all products.
+   The starting value is 14 days.
 5. **Restrict access.** Staff share one PIN, remembered on each device. Admin
    settings use a separate PIN.
 

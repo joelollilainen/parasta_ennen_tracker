@@ -3,6 +3,8 @@ from pathlib import Path
 
 from flask import current_app, g
 
+from .migrations import migrate
+
 
 def get_db():
     """Return this request's database connection, opening it if needed."""
@@ -23,8 +25,8 @@ def close_db(_error=None):
 def init_app(app):
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
-    with app.app_context(), app.open_resource("schema.sql", "r") as schema:
-        get_db().executescript(schema.read())
+    with app.app_context():
+        migrate(get_db())
 
 
 def find_product(barcode):
@@ -37,7 +39,8 @@ def find_dates(barcode):
     rows = get_db().execute(
         """SELECT best_before FROM entries
            JOIN products ON products.id = entries.product_id
-           WHERE barcode = ? ORDER BY best_before""",
+           WHERE barcode = ? AND status != 'removed'
+           ORDER BY best_before""",
         (barcode,),
     )
     return [row["best_before"] for row in rows]
@@ -46,7 +49,8 @@ def find_dates(barcode):
 def save_entry(barcode, name, best_before):
     """Save a date and the product's current name.
 
-    Return False if the product already had the same date.
+    Return False if the product already had the same date. A date that was
+    removed earlier becomes active again.
     """
     with get_db() as connection:  # Commits both changes, or neither.
         product_id = connection.execute(
@@ -57,7 +61,38 @@ def save_entry(barcode, name, best_before):
         ).fetchone()["id"]
         result = connection.execute(
             """INSERT INTO entries (product_id, best_before) VALUES (?, ?)
-               ON CONFLICT (product_id, best_before) DO NOTHING""",
+               ON CONFLICT (product_id, best_before)
+               DO UPDATE SET status = 'active' WHERE status = 'removed'""",
             (product_id, best_before.isoformat()),
         )
     return result.rowcount == 1
+
+
+def list_entries():
+    """Return the dates still on the shelf, earliest first."""
+    return get_db().execute(
+        """SELECT entries.id, name, barcode, best_before, status FROM entries
+           JOIN products ON products.id = entries.product_id
+           WHERE status != 'removed'
+           ORDER BY best_before, name"""
+    ).fetchall()
+
+
+def change_status(entry_id, old_status, new_status):
+    """Change a status, unless someone else has already changed it.
+
+    Return the product's name, or None if nothing was changed.
+    """
+    with get_db() as connection:
+        result = connection.execute(
+            "UPDATE entries SET status = ? WHERE id = ? AND status = ?",
+            (new_status, entry_id, old_status),
+        )
+        if result.rowcount == 0:
+            return None
+        return connection.execute(
+            """SELECT name FROM products
+               JOIN entries ON entries.product_id = products.id
+               WHERE entries.id = ?""",
+            (entry_id,),
+        ).fetchone()["name"]

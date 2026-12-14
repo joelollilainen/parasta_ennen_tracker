@@ -42,3 +42,17 @@ which SQLite can sort and compare directly.
 These cover normal retail products, and their check digit catches most typing
 mistakes. The short UPC-E format is left out because it has the same length as
 EAN-8 and the two cannot be told apart reliably when typed by hand.
+
+## 8. Numbered database migrations
+
+Database changes are listed in `migrations.py` and applied when the app starts.
+SQLite's `user_version` records how many have been applied, so existing data is
+kept when the app is updated. A separate migration tool would be more than this
+small database needs.
+
+## 9. Removed dates are hidden, and status changes are conditional
+
+Marking a date as removed changes its status instead of deleting the row, so a
+mistaken tap can be undone. Each change includes the status the user saw. If
+someone else has changed it since, the update is refused and the current list is
+shown. A best-before date counts as expired from the following day.

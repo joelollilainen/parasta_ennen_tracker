@@ -1,15 +1,8 @@
-from datetime import date
-
 import pytest
 
-from parasta_ennen import create_app, views
+from parasta_ennen import create_app
 
 BARCODE = "6400000000019"
-
-
-@pytest.fixture(autouse=True)
-def fixed_today(monkeypatch):
-    monkeypatch.setattr(views, "today", lambda: date(2026, 12, 14))
 
 
 def add(client, **changes):

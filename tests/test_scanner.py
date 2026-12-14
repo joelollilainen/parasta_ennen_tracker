@@ -2,7 +2,7 @@ import re
 
 
 def test_scanner_page_is_in_finnish(client):
-    response = client.get("/")
+    response = client.get("/skannaa")
 
     assert response.status_code == 200
     assert 'lang="fi"' in response.text
@@ -10,10 +10,10 @@ def test_scanner_page_is_in_finnish(client):
 
 
 def test_all_scanner_files_are_served_by_the_app(client):
-    page = client.get("/").text
-    urls = re.findall(r'(?:src|href|data-wasm-url)="([^"]+)"', page)
+    page = client.get("/skannaa").text
+    urls = re.findall(r'(?:src|data-wasm-url)="([^"]+)"', page)
 
-    assert len(urls) == 4
+    assert len(urls) == 3
     for url in urls:
         assert url.startswith("/static/")
         assert client.get(url).status_code == 200

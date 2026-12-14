@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_entries.html" import entry_list %}
+
+{% block content %}
+<h1>Tarkista tuotteet</h1>
+
+{% for group, title in [
+  ("expired", "Vanhentunut – poista hyllystä"),
+  ("due", "Alennettava"),
+  ("soon", "Tulossa"),
+  ("discounted", "Jo alennettu"),
+] if groups[group] %}
+<section>
+  <h2>{{ title }} ({{ groups[group]|length }})</h2>
+  {{ entry_list(groups[group], "attention", group, discountable=(group == "due")) }}
+</section>
+{% else %}
+<p>Ei tarkistettavia tuotteita.</p>
+{% endfor %}
+{% endblock %}
