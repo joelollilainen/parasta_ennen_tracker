@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_entries.html" import entry_list %}
+
+{% block title %}Myöhemmin – Parasta ennen{% endblock %}
+
+{% block content %}
+<h1>Myöhemmin vanhenevat</h1>
+{% if entries %}
+{{ entry_list(entries, "later") }}
+{% else %}
+<p>Ei myöhemmin vanhenevia tuotteita.</p>
+{% endif %}
+{% endblock %}

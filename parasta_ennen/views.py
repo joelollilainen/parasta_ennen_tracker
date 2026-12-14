@@ -1,10 +1,20 @@
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 from . import db
 from .barcodes import normalize_barcode
+from .shelf import group_entries
 
 bp = Blueprint("views", __name__)
 
@@ -21,12 +31,74 @@ def finnish_date(value):
     return f"{day.day}.{day.month}.{day.year}"
 
 
+def days_left_text(days):
+    if days < -1:
+        return f"Vanheni {-days} päivää sitten"
+    if days == -1:
+        return "Vanheni eilen"
+    if days == 0:
+        return "Viimeinen päivä tänään"
+    if days == 1:
+        return "1 päivä jäljellä"
+    return f"{days} päivää jäljellä"
+
+
+def notify(text, undo=None):
+    """Show a message on the next page, optionally with an undo button."""
+    flash({"text": text, "undo": undo})
+
+
+def grouped_entries():
+    return group_entries(
+        db.list_entries(), today(), current_app.config["DISCOUNT_DAYS"]
+    )
+
+
 def invalid_barcode(text):
     error = "Viivakoodi ei kelpaa. Tarkista numerot."
     return render_template("scanner.html", error=error, barcode=text), 400
 
 
 @bp.get("/")
+def attention():
+    return render_template("attention.html", groups=grouped_entries())
+
+
+@bp.get("/myohemmin")
+def later():
+    return render_template("later.html", entries=grouped_entries()["later"])
+
+
+@bp.post("/paivat/<int:entry_id>")
+def update_entry(entry_id):
+    old_status = request.form.get("old_status")
+    new_status = request.form.get("new_status")
+    messages = {
+        "active": "Palautettu",
+        "discounted": "Merkitty alennetuksi",
+        "removed": "Poistettu",
+    }
+    if old_status not in messages or new_status not in messages:
+        abort(400)
+
+    page = "later" if request.form.get("page") == "later" else "attention"
+    name = db.change_status(entry_id, old_status, new_status)
+    if name is None:
+        notify("Joku muu oli jo päivittänyt tuotteen. Lista on nyt ajan tasalla.")
+    elif request.form.get("undo"):
+        notify(f"Kumottu: {name}")
+    else:
+        undo = {
+            "entry_id": entry_id,
+            "old_status": new_status,
+            "new_status": old_status,
+            "page": page,
+        }
+        notify(f"{messages[new_status]}: {name}", undo)
+    return redirect(url_for(f"views.{page}"))
+
+
+@bp.get("/skannaa")
 def scanner():
     return render_template("scanner.html")
 
@@ -85,7 +157,7 @@ def add_entry():
 
     label = f"{name}, {finnish_date(best_before.isoformat())}"
     if db.save_entry(barcode, name, best_before):
-        flash(f"Tallennettu: {label}")
+        notify(f"Tallennettu: {label}")
     else:
-        flash(f"Päivä oli jo tallennettu: {label}")
+        notify(f"Päivä oli jo tallennettu: {label}")
     return redirect(url_for("views.scanner"))

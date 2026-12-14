@@ -7,9 +7,28 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+  <nav>
+    {% for endpoint, label in [
+      ("views.attention", "Tarkista"),
+      ("views.later", "Myöhemmin"),
+      ("views.scanner", "Lisää"),
+    ] %}
+    <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
   <main>
     {% for message in get_flashed_messages() %}
-    <p class="message" role="status">{{ message }}</p>
+    <div class="message" role="status">
+      <span>{{ message.text }}</span>
+      {% if message.undo %}
+      <form method="post" action="{{ url_for('views.update_entry', entry_id=message.undo.entry_id) }}">
+        <input type="hidden" name="old_status" value="{{ message.undo.old_status }}">
+        <input type="hidden" name="new_status" value="{{ message.undo.new_status }}">
+        <input type="hidden" name="page" value="{{ message.undo.page }}">
+        <button class="secondary" name="undo" value="1">Kumoa</button>
+      </form>
+      {% endif %}
+    </div>
     {% endfor %}
     {% if error %}
     <p class="message error" role="alert">{{ error }}</p>

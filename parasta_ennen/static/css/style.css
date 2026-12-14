@@ -24,7 +24,7 @@ video {
   background: #000;
 }
 
-form { margin-top: 1.5rem; }
+main > form { margin-top: 1.5rem; }
 
 label {
   display: block;
@@ -47,6 +47,10 @@ input {
 }
 
 .message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   padding: 0.75rem;
   border-left: 4px solid #17603a;
   background: #e3f1e8;
@@ -77,3 +81,73 @@ button.secondary {
 }
 
 button:disabled { opacity: 0.6; }
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  border-bottom: 1px solid #d5d5d0;
+  background: #fff;
+}
+
+nav a {
+  flex: 1;
+  max-width: 11rem;
+  padding: 1rem 0.5rem;
+  border-bottom: 3px solid transparent;
+  text-align: center;
+  text-decoration: none;
+}
+
+nav a[aria-current] {
+  border-color: #17603a;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries li {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border-left: 6px solid #8a8a85;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.expired li { border-color: #b3261e; }
+.due li { border-color: #c77700; }
+.discounted li { border-color: #17603a; }
+
+.entries p { margin: 0.25rem 0; }
+
+.name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.actions form { flex: 1; }
+
+.actions button,
+.message button {
+  min-height: 2.75rem;
+  margin: 0;
+}
+
+.message button { padding: 0 1rem; }

@@ -1,0 +1,23 @@
+{% macro status_button(entry, new_status, label, page, style="") %}
+<form method="post" action="{{ url_for('views.update_entry', entry_id=entry.id) }}">
+  <input type="hidden" name="old_status" value="{{ entry.status }}">
+  <input type="hidden" name="new_status" value="{{ new_status }}">
+  <input type="hidden" name="page" value="{{ page }}">
+  <button class="{{ style }}" aria-label="{{ label }}: {{ entry.name }}, {{ entry.best_before|finnish_date }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro entry_list(entries, page, group="", discountable=false) %}
+<ul class="entries {{ group }}">
+  {% for entry in entries %}
+  <li>
+    <p class="name">{{ entry.name }}</p>
+    <p>{{ entry.best_before|finnish_date }} · {{ entry.days_left|days_left_text }}</p>
+    <div class="actions">
+      {% if discountable %}{{ status_button(entry, "discounted", "Alennettu", page) }}{% endif %}
+      {{ status_button(entry, "removed", "Poistettu", page, "secondary") }}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
