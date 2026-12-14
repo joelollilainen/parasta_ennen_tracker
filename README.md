@@ -4,8 +4,29 @@ A mobile-friendly web app that helps shop staff keep track of best-before
 dates. It replaces a paper notebook: scan a product's barcode, pick the date,
 and see which products need attention. The user interface is in Finnish.
 
-**Status:** early development. See [requirements](docs/requirements.md) and
-[technical decisions](docs/decisions.md).
+<p>
+  <img src="docs/images/main-screen.png" width="260" alt="Main screen with an expired product and products to discount">
+  <img src="docs/images/add-date.png" width="260" alt="Form for adding a best-before date to a product">
+</p>
+
+*The products in the screenshots are made up.*
+
+## Features
+
+- Scan barcodes with the phone's camera, with nothing to install
+- See expired products and products due for a discount first
+- Mark products as discounted or removed, and undo mistakes
+- Shared PIN login without personal accounts
+- A separate admin PIN for settings and backups
+
+See the [requirements](docs/requirements.md) and
+[technical decisions](docs/decisions.md) for the reasoning behind these.
+
+## Development process
+
+The app was built with Claude Code as a coding agent. Requirements came first,
+work was split into issues, and each change was made in its own pull request
+with automated tests.
 
 ## Technology
 
