@@ -11,6 +11,8 @@ from . import db
 
 bp = Blueprint("auth", __name__)
 
+PUBLIC_ENDPOINTS = ("static", "auth.login", "views.health")
+
 LOGIN_SECONDS = 90 * 24 * 60 * 60
 MAX_FAILED_ATTEMPTS = 10
 ATTEMPT_WINDOW_SECONDS = 15 * 60
@@ -51,7 +53,7 @@ def is_logged_in():
 
 
 def require_login():
-    if request.endpoint in ("static", "auth.login") or is_logged_in():
+    if request.endpoint in PUBLIC_ENDPOINTS or is_logged_in():
         return None
     return redirect(url_for("auth.login"))
 

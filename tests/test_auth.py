@@ -9,7 +9,7 @@ from parasta_ennen import auth, create_app
 
 def test_every_page_requires_login(app, anonymous):
     for rule in app.url_map.iter_rules():
-        if rule.endpoint in ("static", "auth.login"):
+        if rule.endpoint in ("static", "auth.login", "views.health"):
             continue
         url = rule.rule.replace("<int:entry_id>", "1")
         method = "GET" if "GET" in rule.methods else "POST"

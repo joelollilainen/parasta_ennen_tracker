@@ -43,3 +43,16 @@ flask --app parasta_ennen run --host 0.0.0.0 --port 5001 --cert cert.pem --key k
 
 Open `https://192.168.1.10:5001` on a phone in the same network and accept the
 certificate warning. Use this only for development.
+
+## Deployment
+
+The app runs on any host with HTTPS, Python and storage that survives
+deployments. `railway.json` contains the start command for Railway. Set these
+environment variables:
+
+| Variable | Value |
+|---|---|
+| `SECRET_KEY` | A long random value, e.g. from `openssl rand -hex 32`. Changing it logs everyone out. |
+| `DATABASE_PATH` | A file on the permanent storage, e.g. `/data/parasta_ennen.db` |
+
+Then run `flask --app parasta_ennen set-pin` on the server for both PINs.

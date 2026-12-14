@@ -69,3 +69,13 @@ shown. A best-before date counts as expired from the following day.
   limit is shared by all devices because it cannot then be avoided by switching
   network addresses. The trade-off is that someone could deliberately block new
   logins for a while, but devices already logged in keep working.
+
+## 11. Hosting on Railway
+
+Railway deploys from GitHub, provides HTTPS and supports permanent storage for
+SQLite. Its Free plan is enough for a trial, but the app sleeps when unused and
+the first visit after that is slower. The paid plan keeps it awake. Nothing in
+the app depends on Railway, so it can be moved elsewhere.
+
+Railway storage can be attached to only one running copy, so the app runs as one
+process with a few threads. That is plenty for ten users.
