@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Varmuuskopio – Parasta ennen{% endblock %}
+
+{% block content %}
+<h1>Varmuuskopio</h1>
+
+<h2>Lataa varmuuskopio</h2>
+<p>Tiedosto sisältää kaikki tuotteet ja päivät. Säilytä se turvallisessa paikassa.</p>
+<form method="post" action="{{ url_for('views.download_backup') }}">
+  <label for="download-pin">Ylläpitäjän PIN-koodi</label>
+  <input id="download-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" title="6 numeroa" autocomplete="off" required>
+  <button>Lataa</button>
+</form>
+
+<h2>Palauta varmuuskopio</h2>
+<form method="post" action="{{ url_for('views.restore_backup') }}" enctype="multipart/form-data">
+  <label for="file">Varmuuskopiotiedosto</label>
+  <input id="file" name="file" type="file" accept=".json,application/json" required>
+
+  <label for="restore-pin">Ylläpitäjän PIN-koodi</label>
+  <input id="restore-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" title="6 numeroa" autocomplete="off" required>
+
+  <label class="checkbox">
+    <input name="confirm" type="checkbox" value="1" required>
+    Nykyiset tuotteet ja päivät korvataan tiedoston tiedoilla.
+  </label>
+  <button class="secondary">Palauta</button>
+</form>
+<p><a href="{{ url_for('views.settings') }}">Takaisin asetuksiin</a></p>
+{% endblock %}

@@ -14,6 +14,8 @@ def create_app(config=None):
         or str(Path(app.instance_path) / "parasta_ennen.db"),
         # Without a configured key, sessions only last until the next restart.
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(),
+        # Forms are small, and a backup of thousands of products fits in this.
+        MAX_CONTENT_LENGTH=2 * 1024 * 1024,
         PERMANENT_SESSION_LIFETIME=auth.LOGIN_SECONDS,
         SESSION_COOKIE_SAMESITE="Lax",
         # Send the login cookie over HTTPS only, except in local development.

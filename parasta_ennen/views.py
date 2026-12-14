@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from flask import (
     Blueprint,
+    Response,
     abort,
     flash,
     redirect,
@@ -12,7 +13,7 @@ from flask import (
     url_for,
 )
 
-from . import db
+from . import backup, db
 from .auth import check_pin
 from .barcodes import normalize_barcode
 from .shelf import group_entries
@@ -193,3 +194,47 @@ def settings():
     db.save_discount_days(days)
     notify("Asetukset tallennettu.")
     return redirect(url_for("views.settings"))
+
+
+def backup_page(error=None, status=200):
+    return render_template("backup.html", error=error), status
+
+
+@bp.get("/varmuuskopio")
+def backups():
+    return backup_page()
+
+
+@bp.post("/varmuuskopio/lataa")
+def download_backup():
+    problem = check_pin("admin", request.form.get("pin", ""))
+    if problem:
+        return backup_page(*problem)
+
+    filename = f"parasta-ennen-{today().isoformat()}.json"
+    return Response(
+        backup.to_json(db.export_products()),
+        mimetype="application/json",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+@bp.post("/varmuuskopio/palauta")
+def restore_backup():
+    if not request.form.get("confirm"):
+        return backup_page("Vahvista, että nykyiset tuotteet korvataan.", 400)
+    problem = check_pin("admin", request.form.get("pin", ""))
+    if problem:
+        return backup_page(*problem)
+
+    file = request.files.get("file")
+    try:
+        products = backup.from_json(file.read() if file else b"")
+    except backup.BackupError:
+        return backup_page(
+            "Tiedosto ei ole kelvollinen varmuuskopio. Mitään ei muutettu.", 400
+        )
+
+    db.replace_products(products)
+    notify(f"Varmuuskopio palautettu. Tuotteita: {len(products)}.")
+    return redirect(url_for("views.attention"))
