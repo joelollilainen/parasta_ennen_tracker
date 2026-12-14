@@ -127,3 +127,19 @@ def test_database_from_before_migrations_keeps_its_data(tmp_path):
         client = app.test_client()
         log_in(client)
         assert "Vanha tuote" in client.get("/").text
+
+
+@pytest.mark.parametrize(
+    ("url", "label"),
+    [
+        ("/", "Tarkista"),
+        ("/myohemmin", "Myöhemmin"),
+        ("/lisaa?barcode=6400000000019", "Lisää"),
+        ("/varmuuskopio", "Asetukset"),
+    ],
+)
+def test_menu_shows_the_current_section(client, url, label):
+    menu = client.get(url).text.split("</nav>")[0]
+
+    assert menu.count("aria-current") == 1
+    assert label in menu.split("aria-current")[1].split("</a>")[0]
