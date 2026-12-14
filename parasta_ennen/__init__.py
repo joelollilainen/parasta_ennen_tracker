@@ -10,7 +10,8 @@ from . import auth, db, views
 def create_app(config=None):
     app = Flask(__name__)
     app.config.from_mapping(
-        DATABASE=str(Path(app.instance_path) / "parasta_ennen.db"),
+        DATABASE=os.environ.get("DATABASE_PATH")
+        or str(Path(app.instance_path) / "parasta_ennen.db"),
         # Without a configured key, sessions only last until the next restart.
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(),
         PERMANENT_SESSION_LIFETIME=auth.LOGIN_SECONDS,

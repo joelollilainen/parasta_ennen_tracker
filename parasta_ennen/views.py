@@ -59,6 +59,13 @@ def invalid_barcode(text):
     return render_template("scanner.html", error=error, barcode=text), 400
 
 
+@bp.get("/terveys")
+def health():
+    """Let the hosting service check that the app and its database work."""
+    db.get_discount_days()
+    return "ok"
+
+
 @bp.get("/")
 def attention():
     return render_template("attention.html", groups=grouped_entries())
