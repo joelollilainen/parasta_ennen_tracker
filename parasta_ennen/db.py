@@ -96,3 +96,52 @@ def change_status(entry_id, old_status, new_status):
                WHERE entries.id = ?""",
             (entry_id,),
         ).fetchone()["name"]
+
+
+def get_pin(role):
+    return get_db().execute(
+        "SELECT hash, version FROM pins WHERE role = ?", (role,)
+    ).fetchone()
+
+
+def save_pin(role, pin_hash, version):
+    with get_db() as connection:
+        connection.execute(
+            """INSERT INTO pins (role, hash, version) VALUES (?, ?, ?)
+               ON CONFLICT (role)
+               DO UPDATE SET hash = excluded.hash, version = excluded.version""",
+            (role, pin_hash, version),
+        )
+
+
+def record_attempt(role, now, window_seconds, limit):
+    """Record a PIN attempt and return its id, or None if the limit is reached."""
+    connection = get_db()
+    # The write lock keeps simultaneous attempts from being counted wrong.
+    connection.execute("BEGIN IMMEDIATE")
+    with connection:
+        connection.execute(
+            "DELETE FROM pin_attempts WHERE attempted_at <= ?", (now - window_seconds,)
+        )
+        count = connection.execute(
+            "SELECT COUNT(*) FROM pin_attempts WHERE role = ?", (role,)
+        ).fetchone()[0]
+        if count >= limit:
+            return None
+        return connection.execute(
+            "INSERT INTO pin_attempts (role, attempted_at) VALUES (?, ?)", (role, now)
+        ).lastrowid
+
+
+def delete_attempt(attempt_id):
+    with get_db() as connection:
+        connection.execute("DELETE FROM pin_attempts WHERE id = ?", (attempt_id,))
+
+
+def get_discount_days():
+    return get_db().execute("SELECT discount_days FROM settings").fetchone()[0]
+
+
+def save_discount_days(days):
+    with get_db() as connection:
+        connection.execute("UPDATE settings SET discount_days = ?", (days,))

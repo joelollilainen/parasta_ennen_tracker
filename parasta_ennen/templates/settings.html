@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Asetukset – Parasta ennen{% endblock %}
+
+{% block content %}
+<h1>Asetukset</h1>
+<form method="post">
+  <label for="discount_days">Alenna tuotteet, kun päiviä on jäljellä</label>
+  <input id="discount_days" name="discount_days" type="number" inputmode="numeric" min="1" max="{{ max_days }}" value="{{ days }}" required>
+
+  <label for="pin">Ylläpitäjän PIN-koodi</label>
+  <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" title="6 numeroa" autocomplete="off" required>
+
+  <button>Tallenna</button>
+</form>
+
+<form method="post" action="{{ url_for('auth.logout') }}">
+  <button class="secondary">Kirjaudu ulos</button>
+</form>
+{% endblock %}

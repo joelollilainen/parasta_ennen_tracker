@@ -1,4 +1,5 @@
 import pytest
+from conftest import log_in
 
 from parasta_ennen import create_app
 
@@ -83,4 +84,5 @@ def test_data_survives_a_restart(app, client):
     add(client)
 
     restarted = create_app({"DATABASE": app.config["DATABASE"]}).test_client()
+    log_in(restarted)
     assert 'value="Testikeksi"' in form(restarted).text

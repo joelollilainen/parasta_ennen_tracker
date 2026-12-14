@@ -56,3 +56,16 @@ Marking a date as removed changes its status instead of deleting the row, so a
 mistaken tap can be undone. Each change includes the status the user saw. If
 someone else has changed it since, the update is refused and the current list is
 shown. A best-before date counts as expired from the following day.
+
+## 10. PIN security
+
+- PINs have six digits and are stored only as salted hashes. They are set on
+  the server with the `set-pin` command.
+- Every page requires the staff PIN unless it is explicitly exempted.
+- A login lasts 90 days. Changing the staff PIN logs out every device.
+- The admin PIN is entered together with each settings change, so no device
+  stays logged in as an admin.
+- After ten wrong attempts in 15 minutes, further attempts are refused. The
+  limit is shared by all devices because it cannot then be avoided by switching
+  network addresses. The trade-off is that someone could deliberately block new
+  logins for a while, but devices already logged in keep working.

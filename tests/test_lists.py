@@ -2,6 +2,7 @@ import sqlite3
 from datetime import date
 
 import pytest
+from conftest import STAFF_PIN, log_in, set_pin
 
 from parasta_ennen import create_app, views
 
@@ -113,5 +114,8 @@ def test_database_from_before_migrations_keeps_its_data(tmp_path):
     connection.close()
 
     for _ in range(2):  # The second start has nothing left to migrate.
-        client = create_app({"DATABASE": str(path)}).test_client()
+        app = create_app({"DATABASE": str(path)})
+        set_pin(app, "staff", STAFF_PIN)
+        client = app.test_client()
+        log_in(client)
         assert "Vanha tuote" in client.get("/").text

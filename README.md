@@ -17,10 +17,17 @@ Python, Flask, SQLite and plain JavaScript.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-flask --app parasta_ennen run
+flask --app parasta_ennen set-pin staff
+flask --app parasta_ennen set-pin admin
+flask --app parasta_ennen run --debug
 ```
 
-Open <http://localhost:5000>. Run the tests with `python -m pytest`.
+Open <http://localhost:5000> and log in with the staff PIN. The admin PIN is
+needed to change settings. Run the tests with `python -m pytest`.
+
+Use `--debug` only on your own computer. Without it, the login cookie is sent
+over HTTPS only. Logins last until the server restarts unless the `SECRET_KEY`
+environment variable is set to a long random value.
 
 ### Testing on a phone
 

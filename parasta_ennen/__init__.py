@@ -4,7 +4,7 @@ from pathlib import Path
 
 from flask import Flask
 
-from . import db, views
+from . import auth, db, views
 
 
 def create_app(config=None):
@@ -13,12 +13,15 @@ def create_app(config=None):
         DATABASE=str(Path(app.instance_path) / "parasta_ennen.db"),
         # Without a configured key, sessions only last until the next restart.
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(),
-        # Products are discounted this many days before their best-before date.
-        DISCOUNT_DAYS=14,
+        PERMANENT_SESSION_LIFETIME=auth.LOGIN_SECONDS,
+        SESSION_COOKIE_SAMESITE="Lax",
+        # Send the login cookie over HTTPS only, except in local development.
+        SESSION_COOKIE_SECURE=not app.debug,
     )
     app.config.update(config or {})
 
     db.init_app(app)
+    auth.init_app(app)
     app.register_blueprint(views.bp)
     app.add_template_filter(views.finnish_date)
     app.add_template_filter(views.days_left_text)
