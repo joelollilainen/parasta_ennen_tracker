@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Lisää päivä – Parasta ennen{% endblock %}
+
+{% block content %}
+<h1>Lisää päivä</h1>
+<p>Viivakoodi: {{ barcode }}</p>
+
+{% if dates %}
+<p>Jo tallennetut päivät:
+  {% for day in dates %}{{ day|finnish_date }}{% if not loop.last %}, {% endif %}{% endfor %}
+</p>
+{% endif %}
+
+<form method="post" action="{{ url_for('views.add_entry') }}">
+  <input type="hidden" name="barcode" value="{{ barcode }}">
+
+  <label for="name">Tuotteen nimi</label>
+  <input id="name" name="name" value="{{ name }}" maxlength="100" autocomplete="off" required>
+
+  <label for="best_before">Parasta ennen</label>
+  <input id="best_before" name="best_before" type="date" value="{{ best_before }}" min="{{ today }}" required>
+
+  <button>Tallenna</button>
+</form>
+<a href="{{ url_for('views.scanner') }}">Peruuta</a>
+{% endblock %}

@@ -7,12 +7,13 @@
 
   const SCAN_INTERVAL_MS = 100;
   const detector = new BarcodeDetector({
-    formats: ["ean_13", "ean_8", "upc_a", "upc_e"],
+    formats: ["ean_13", "ean_8", "upc_a"],
   });
 
   const video = document.getElementById("camera");
   const statusText = document.getElementById("status");
-  const barcodeText = document.getElementById("barcode");
+  const barcodeForm = document.getElementById("barcode-form");
+  const barcodeInput = document.getElementById("barcode");
   const startButton = document.getElementById("start");
   const stopButton = document.getElementById("stop");
 
@@ -46,10 +47,9 @@
 
       if (result) {
         stopCamera();
-        barcodeText.textContent = result.rawValue;
-        barcodeText.hidden = false;
-        statusText.textContent = "Viivakoodi luettu:";
-        startButton.textContent = "Skannaa uudelleen";
+        statusText.textContent = "Viivakoodi luettu.";
+        barcodeInput.value = result.rawValue;
+        barcodeForm.submit();
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, SCAN_INTERVAL_MS));
@@ -57,8 +57,6 @@
   }
 
   async function startCamera() {
-    barcodeText.hidden = true;
-
     // Browsers only expose the camera on HTTPS pages (and localhost).
     if (!navigator.mediaDevices?.getUserMedia) {
       statusText.textContent = "Kamera vaatii suojatun HTTPS-yhteyden.";

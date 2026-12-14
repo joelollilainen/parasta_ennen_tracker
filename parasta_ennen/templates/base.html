@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Parasta ennen{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main>
+    {% for message in get_flashed_messages() %}
+    <p class="message" role="status">{{ message }}</p>
+    {% endfor %}
+    {% if error %}
+    <p class="message error" role="alert">{{ error }}</p>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

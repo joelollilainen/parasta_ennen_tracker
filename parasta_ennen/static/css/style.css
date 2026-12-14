@@ -24,11 +24,40 @@ video {
   background: #000;
 }
 
-#barcode {
-  font-size: 1.75rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+form { margin-top: 1.5rem; }
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
 }
+
+input {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #767676;
+  border-radius: 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  appearance: none;
+}
+
+.message {
+  padding: 0.75rem;
+  border-left: 4px solid #17603a;
+  background: #e3f1e8;
+}
+
+.message.error {
+  border-color: #b3261e;
+  background: #fbe9e7;
+}
+
+a { color: #17603a; }
 
 button {
   width: 100%;

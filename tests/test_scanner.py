@@ -1,21 +1,12 @@
 import re
 
-import pytest
-
-from parasta_ennen import create_app
-
-
-@pytest.fixture
-def client():
-    return create_app().test_client()
-
 
 def test_scanner_page_is_in_finnish(client):
     response = client.get("/")
 
     assert response.status_code == 200
     assert 'lang="fi"' in response.text
-    assert "Skannaa viivakoodi" in response.text
+    assert "Avaa kamera" in response.text
 
 
 def test_all_scanner_files_are_served_by_the_app(client):
