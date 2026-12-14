@@ -1,24 +1,23 @@
-<!doctype html>
-<html lang="fi">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Parasta ennen</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-  <main>
-    <h1>Skannaa viivakoodi</h1>
-    <video id="camera" playsinline muted hidden></video>
-    <p id="status" role="status">Avaa kamera ja pidä viivakoodi kuvan keskellä.</p>
-    <p id="barcode" hidden></p>
-    <button id="start" type="button">Avaa kamera</button>
-    <button id="stop" type="button" class="secondary" hidden>Sulje kamera</button>
-  </main>
-  <script src="{{ url_for('static', filename='vendor/barcode-detector/ponyfill.js') }}"></script>
-  <script
-    src="{{ url_for('static', filename='js/scanner.js') }}"
-    data-wasm-url="{{ url_for('static', filename='vendor/barcode-detector/zxing_reader.wasm') }}"
-  ></script>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Lisää tuote</h1>
+<video id="camera" playsinline muted hidden></video>
+<p id="status" role="status">Avaa kamera ja pidä viivakoodi kuvan keskellä.</p>
+<button id="start" type="button">Avaa kamera</button>
+<button id="stop" type="button" class="secondary" hidden>Sulje kamera</button>
+
+<form id="barcode-form" action="{{ url_for('views.add_form') }}">
+  <label for="barcode">Tai kirjoita viivakoodi</label>
+  <input id="barcode" name="barcode" value="{{ barcode }}" inputmode="numeric" autocomplete="off" required>
+  <button class="secondary">Jatka</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/barcode-detector/ponyfill.js') }}"></script>
+<script
+  src="{{ url_for('static', filename='js/scanner.js') }}"
+  data-wasm-url="{{ url_for('static', filename='vendor/barcode-detector/zxing_reader.wasm') }}"
+></script>
+{% endblock %}

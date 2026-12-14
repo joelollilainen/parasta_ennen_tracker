@@ -29,3 +29,16 @@ The `barcode-detector` library provides the same interface using WebAssembly, so
 every phone runs the same code. Its files are stored in this repository so the
 app does not depend on an external CDN. The trade-off is a one-megabyte file,
 and library updates have to be copied in manually.
+
+## 6. Products and dates in separate tables
+
+One product can have several best-before dates. `products` stores each barcode
+and name once, and `entries` links dates to products. Correcting a name
+therefore updates it for every date. Dates are stored as `YYYY-MM-DD` text,
+which SQLite can sort and compare directly.
+
+## 7. EAN-8, EAN-13 and UPC-A barcodes only
+
+These cover normal retail products, and their check digit catches most typing
+mistakes. The short UPC-E format is left out because it has the same length as
+EAN-8 and the two cannot be told apart reliably when typed by hand.
